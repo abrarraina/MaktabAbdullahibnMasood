@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maktab Abdullah ibn Masood Barwah — Homework Portal</title>
+  <script>
+    // ==================================================
+    // 1. CLASSES (Already set for your school!)
+    // ==================================================
+    window.MY_CLASSES = ["Class 2nd", "Class 3rd", "Class 4th"];
+
+    // ==================================================
+    // 2. PASTE YOUR FIREBASE CONFIG VALUES BELOW
+    // ==================================================
+    window.MY_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDJcPOLHQEDpAfhKsninrkOtqqpQAe8KQE",
+      authDomain: "homework-tracker-4f1d6.firebaseapp.com",
+      projectId: "homework-tracker-4f1d6",
+      storageBucket: "homework-tracker-4f1d6.firebasestorage.app",
+      messagingSenderId: "432271011001",
+      appId: "1:432271011001:web:a8480e44ea72b2d504bf68""
+    };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-stone-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Warning banner if Firebase config is missing -->
+  <div id="configWarning" class="hidden bg-rose-600 text-white text-center text-sm font-semibold p-3">
+    ⚠️ Setup incomplete: Please paste your Firebase Config at the top of index.html.
+  </div>
+
+  <!-- Top School Header -->
+  <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg border-b-4 border-amber-400">
+    <div class="max-w-5xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-semibold px-3 py-0.5 rounded-full mb-2">
+          ✨ Asalamualaikum :)
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+          🕌 Maktab Abdullah ibn Masood Barwah
+        </h1>
+        <p class="text-emerald-100 text-xs sm:text-sm mt-1 flex flex-wrap items-center gap-2">
+          <span>👨‍🏫 Teacher: <strong class="text-amber-300">ABRAR HUSSAIN</strong></span>
+          <span>•</span>
+          <span class="inline-flex items-center gap-1.5 bg-emerald-950/50 px-2.5 py-0.5 rounded-full text-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Live Updates
+          </span>
+        </p>
+      </div>
+
+      <div id="authSection">
+        <button id="openLoginBtn" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-sm px-4 py-2 rounded-lg shadow transition">
+          Teacher Login
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
+
+    <!-- Teacher Admin Panel (Visible only when ABRAR HUSSAIN logs in) -->
+    <section id="adminPanel" class="hidden bg-white border-2 border-emerald-600 rounded-2xl p-5 shadow-md">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-stone-200">
+        <h2 class="text-base sm:text-lg font-bold text-emerald-900">
+          👨‍🏫 Welcome, ABRAR HUSSAIN — Push New Homework
+        </h2>
+        <span class="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-bold">
+          Admin Mode Active
+        </span>
+      </div>
+
+      <form id="addHomeworkForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Select Class *</label>
+          <select id="hwClassInput" required class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Subject (Optional)</label>
+          <input id="hwSubjectInput" type="text" placeholder="e.g., Quran, Urdu, Fiqh, Math"
+            class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Due Date (Optional)</label>
+          <input id="hwDueInput" type="text" placeholder="e.g., Tomorrow / Friday"
+            class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+        </div>
+        <div class="sm:col-span-2 lg:col-span-3">
+          <label class="block text-xs font-bold text-slate-600 mb-1">Homework Title *</label>
+          <input id="hwTitleInput" type="text" required placeholder="e.g., Memorize Surah Al-Mulk (Ayat 1-10) & Watch Lesson"
+            class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+        </div>
+        <div class="sm:col-span-2 lg:col-span-3">
+          <label class="block text-xs font-bold text-slate-600 mb-1">YouTube Video Link (Optional)</label>
+          <input id="hwYoutubeInput" type="url" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
+            class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+        </div>
+        <div class="sm:col-span-2 lg:col-span-3">
+          <label class="block text-xs font-bold text-slate-600 mb-1">Instructions / Notes (Optional)</label>
+          <input id="hwDescInput" type="text" placeholder="e.g., Write neatly in your notebook and ask parents to check"
+            class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+        </div>
+        <div class="sm:col-span-2 lg:col-span-3 flex justify-end pt-1">
+          <button type="submit" class="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold px-6 py-2.5 rounded-lg shadow transition">
+            + Push Homework Live
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Class Tabs & Search Bar -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div id="classTabs" class="flex flex-wrap items-center gap-2">
+          <!-- Class buttons generated dynamically -->
+        </div>
+        <div id="statsBar" class="text-xs text-slate-500 font-semibold">Loading live data...</div>
+      </div>
+
+      <div class="pt-2 border-t border-stone-100 flex items-center gap-2">
+        <span class="text-slate-400 text-sm">🔍</span>
+        <input id="studentSearch" type="text" placeholder="Search your name to check status..."
+          class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+    </section>
+
+    <!-- Homework Cards Container -->
+    <section id="homeworkList" class="space-y-6"></section>
+
+  </main>
+
+  <footer class="text-center text-xs text-slate-500 py-6 border-t border-stone-200 bg-white mt-8">
+    Maktab Abdullah ibn Masood Barwah • Supervised by <strong>ABRAR HUSSAIN</strong>
+  </footer>
+
+  <!-- Teacher Login Modal -->
+  <div id="loginModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border-t-4 border-emerald-700">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-emerald-900">Teacher Login (ABRAR HUSSAIN)</h3>
+        <button id="closeLoginBtn" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+      </div>
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Email</label>
+          <input id="loginEmail" type="email" required class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Password</label>
+          <input id="loginPassword" type="password" required class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <p id="loginError" class="text-xs text-rose-600 hidden"></p>
+        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-lg text-sm transition">
+          Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase & App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, onSnapshot,
+      doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import {
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+    const CLASSES = window.MY_CLASSES || [];
+    const firebaseConfig = window.MY_FIREBASE_CONFIG;
+
+    if (!firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey.includes("PASTE_")) {
+      document.getElementById("configWarning").classList.remove("hidden");
+    } else {
+      startApp();
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : null;
+    }
+
+    function isSafeHttpUrl(url) {
+      return typeof url === "string" && (url.startsWith("https://") || url.startsWith("http://"));
+    }
+
+    function formatTime(ts) {
+      if (!ts || typeof ts.toDate !== "function") return "Just now";
+      return ts.toDate().toLocaleString("en-IN", {
+        day: "numeric",
+        month: "short",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      });
+    }
+
+    function startApp() {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const auth = getAuth(app);
+
+      let homeworks = [];
+      let submissions = [];
+      let isAdmin = false;
+      let selectedClass = "ALL";
+      let searchQuery = "";
+
+      const classTabs = document.getElementById("classTabs");
+      const hwClassInput = document.getElementById("hwClassInput");
+      const homeworkList = document.getElementById("homeworkList");
+      const adminPanel = document.getElementById("adminPanel");
+      const authSection = document.getElementById("authSection");
+      const loginModal = document.getElementById("loginModal");
+      const loginError = document.getElementById("loginError");
+      const statsBar = document.getElementById("statsBar");
+      const studentSearch = document.getElementById("studentSearch");
+
+      // Populate Teacher Form Class Dropdown
+      CLASSES.forEach(cls => {
+        const opt = document.createElement("option");
+        opt.value = cls;
+        opt.textContent = cls;
+        hwClassInput.appendChild(opt);
+      });
+
+      // Render Class Tabs
+      function renderTabs() {
+        classTabs.innerHTML = "";
+        const tabOptions = ["ALL", ...CLASSES];
+        tabOptions.forEach(cls => {
+          const btn = document.createElement("button");
+          const isActive = selectedClass === cls;
+          btn.className = isActive
+            ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 text-white shadow-sm transition"
+            : "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200 transition";
+          btn.textContent = cls === "ALL" ? "All Classes" : cls;
+          btn.onclick = () => {
+            selectedClass = cls;
+            renderTabs();
+            render();
+          };
+          classTabs.appendChild(btn);
+        });
+      }
+      renderTabs();
+
+      studentSearch.addEventListener("input", (e) => {
+        searchQuery = e.target.value.trim().toLowerCase();
+        render();
+      });
+
+      // Auth Modal Handlers
+      document.getElementById("openLoginBtn").addEventListener("click", () => {
+        loginModal.classList.remove("hidden");
+      });
+      document.getElementById("closeLoginBtn").addEventListener("click", () => {
+        loginModal.classList.add("hidden");
+        loginError.classList.add("hidden");
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        loginError.classList.add("hidden");
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        try {
+          await signInWithEmailAndPassword(auth, email, password);
+          loginModal.classList.add("hidden");
+          e.target.reset();
+        } catch (err) {
+          loginError.textContent = "Invalid email or password.";
+          loginError.classList.remove("hidden");
+        }
+      });
+
+      onAuthStateChanged(auth, (user) => {
+        isAdmin = !!user;
+        if (isAdmin) {
+          adminPanel.classList.remove("hidden");
+          authSection.innerHTML = "";
+          const badge = document.createElement("span");
+          badge.className = "hidden sm:inline text-xs text-emerald-100 mr-3 font-medium";
+          badge.textContent = "ABRAR HUSSAIN";
+          const logoutBtn = document.createElement("button");
+          logoutBtn.className = "bg-rose-500 hover:bg-rose-600 text-white text-sm font-semibold px-3.5 py-1.5 rounded-lg transition";
+          logoutBtn.textContent = "Logout";
+          logoutBtn.onclick = () => signOut(auth);
+          authSection.append(badge, logoutBtn);
+        } else {
+          adminPanel.classList.add("hidden");
+          authSection.innerHTML = "";
+          const btn = document.createElement("button");
+          btn.className = "bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-sm px-4 py-2 rounded-lg shadow transition";
+          btn.textContent = "Teacher Login";
+          btn.onclick = () => loginModal.classList.remove("hidden");
+          authSection.appendChild(btn);
+        }
+        render();
+      });
+
+      // Push New Homework
+      document.getElementById("addHomeworkForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const className = hwClassInput.value;
+        const subject = document.getElementById("hwSubjectInput").value.trim();
+        const dueDate = document.getElementById("hwDueInput").value.trim();
+        const title = document.getElementById("hwTitleInput").value.trim();
+        const youtubeUrl = document.getElementById("hwYoutubeInput").value.trim();
+        const description = document.getElementById("hwDescInput").value.trim();
+        if (!title) return;
+
+        try {
+          await addDoc(collection(db, "homeworks"), {
+            className,
+            subject,
+            dueDate,
+            title,
+            youtubeUrl,
+            description,
+            createdAt: serverTimestamp()
+          });
+          e.target.reset();
+        } catch (err) {
+          alert("Error adding homework: " + err.message);
+        }
+      });
+
+      // Live Listeners
+      const hwQuery = query(collection(db, "homeworks"), orderBy("createdAt", "desc"));
+      onSnapshot(hwQuery, (snapshot) => {
+        homeworks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        render();
+      });
+
+      const subQuery = query(collection(db, "submissions"), orderBy("createdAt", "desc"));
+      onSnapshot(subQuery, (snapshot) => {
+        submissions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        render();
+      });
+
+      function render() {
+        homeworkList.innerHTML = "";
+
+        const filteredHw = selectedClass === "ALL"
+          ? homeworks
+          : homeworks.filter(hw => hw.className === selectedClass);
+
+        statsBar.textContent = `Showing ${filteredHw.length} homework assignment(s)`;
+
+        if (filteredHw.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "bg-white rounded-2xl p-10 text-center text-slate-500 border border-stone-200";
+          empty.textContent = "No homework posted for this class yet.";
+          homeworkList.appendChild(empty);
+          return;
+        }
+
+        filteredHw.forEach(hw => {
+          const card = document.createElement("div");
+          card.className = "bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden";
+
+          // Card Header
+          const header = document.createElement("div");
+          header.className = "p-5 border-b border-stone-100 flex flex-wrap items-start justify-between gap-3 bg-emerald-50/50";
+
+          const info = document.createElement("div");
+          const badges = document.createElement("div");
+          badges.className = "flex flex-wrap items-center gap-2 mb-2";
+
+          const classBadge = document.createElement("span");
+          classBadge.className = "text-xs font-extrabold uppercase tracking-wide bg-emerald-700 text-white px-2.5 py-0.5 rounded-full";
+          classBadge.textContent = hw.className;
+          badges.appendChild(classBadge);
+
+          if (hw.subject) {
+            const subBadge = document.createElement("span");
+            subBadge.className = "text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-0.5 rounded-full";
+            subBadge.textContent = "📖 " + hw.subject;
+            badges.appendChild(subBadge);
+          }
+
+          if (hw.dueDate) {
+            const dueBadge = document.createElement("span");
+            dueBadge.className = "text-xs font-semibold bg-stone-200 text-slate-700 px-2.5 py-0.5 rounded-full";
+            dueBadge.textContent = "📅 Due: " + hw.dueDate;
+            badges.appendChild(dueBadge);
+          }
+
+          const title = document.createElement("h3");
+          title.className = "text-lg font-extrabold text-slate-800";
+          title.textContent = hw.title;
+
+          info.append(badges, title);
+
+          if (hw.description) {
+            const desc = document.createElement("p");
+            desc.className = "text-sm text-slate-600 mt-1.5";
+            desc.textContent = hw.description;
+            info.appendChild(desc);
+          }
+
+          header.appendChild(info);
+
+          if (isAdmin) {
+            const delHwBtn = document.createElement("button");
+            delHwBtn.className = "text-xs text-rose-600 hover:bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg font-semibold";
+            delHwBtn.textContent = "Delete Homework";
+            delHwBtn.onclick = async () => {
+              if (confirm("Delete this homework assignment?")) {
+                await deleteDoc(doc(db, "homeworks", hw.id));
+              }
+            };
+            header.appendChild(delHwBtn);
+          }
+
+          card.appendChild(header);
+
+          // YouTube Video Section (if URL provided)
+          if (hw.youtubeUrl && isSafeHttpUrl(hw.youtubeUrl)) {
+            const ytWrap = document.createElement("div");
+            ytWrap.className = "p-5 border-b border-stone-100 bg-stone-50/60 space-y-3";
+
+            const videoId = extractYouTubeId(hw.youtubeUrl);
+            if (videoId) {
+              const frameWrap = document.createElement("div");
+              frameWrap.className = "max-w-xl aspect-video rounded-xl overflow-hidden border border-stone-300 shadow-sm bg-black";
+              const iframe = document.createElement("iframe");
+              iframe.className = "w-full h-full";
+              iframe.src = "https://www.youtube.com/embed/" + videoId;
+              iframe.title = "Homework Video Lesson";
+              iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+              iframe.allowFullscreen = true;
+              frameWrap.appendChild(iframe);
+              ytWrap.appendChild(frameWrap);
+            }
+
+            const ytLink = document.createElement("a");
+            ytLink.href = hw.youtubeUrl;
+            ytLink.target = "_blank";
+            ytLink.rel = "noopener noreferrer";
+            ytLink.className = "inline-flex items-center gap-2 text-xs font-bold bg-red-600 hover:bg-red-700 text-white px-3.5 py-2 rounded-lg transition";
+            ytLink.textContent = "▶ Watch Video on YouTube";
+            ytWrap.appendChild(ytLink);
+
+            card.appendChild(ytWrap);
+          }
+
+          // Student Confirmation Form
+          const formWrap = document.createElement("div");
+          formWrap.className = "p-5 border-b border-stone-100";
+
+          const formLabel = document.createElement("p");
+          formLabel.className = "text-xs font-bold text-slate-600 mb-2";
+          formLabel.textContent = "Completed your homework? Confirm with your name below:";
+
+          const form = document.createElement("form");
+          form.className = "flex flex-col sm:flex-row gap-2.5";
+
+          const nameInput = document.createElement("input");
+          nameInput.type = "text";
+          nameInput.required = true;
+          nameInput.maxLength = 100;
+          nameInput.placeholder = "Enter student's full name...";
+          nameInput.className = "flex-1 border border-stone-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600";
+
+          const submitBtn = document.createElement("button");
+          submitBtn.type = "submit";
+          submitBtn.className = "bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-5 py-2.5 rounded-lg shadow-sm transition whitespace-nowrap";
+          submitBtn.textContent = "✓ Yes Sir, I've Done This Homework";
+
+          form.onsubmit = async (e) => {
+            e.preventDefault();
+            const studentName = nameInput.value.trim();
+            if (!studentName) return;
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Submitting...";
+            try {
+              await addDoc(collection(db, "submissions"), {
+                homeworkId: hw.id,
+                className: hw.className,
+                studentName,
+                status: "pending",
+                createdAt: serverTimestamp()
+              });
+              nameInput.value = "";
+            } catch (err) {
+              alert("Could not submit: " + err.message);
+            } finally {
+              submitBtn.disabled = false;
+              submitBtn.textContent = "✓ Yes Sir, I've Done This Homework";
+            }
+          };
+
+          form.append(nameInput, submitBtn);
+          formWrap.append(formLabel, form);
+          card.appendChild(formWrap);
+
+          // Submissions Register Table
+          const allHwSubs = submissions.filter(s => s.homeworkId === hw.id);
+          const approvedCount = allHwSubs.filter(s => s.status === "approved").length;
+          const pendingCount = allHwSubs.length - approvedCount;
+
+          const visibleSubs = searchQuery
+            ? allHwSubs.filter(s => s.studentName.toLowerCase().includes(searchQuery))
+            : allHwSubs;
+
+          const subsWrap = document.createElement("div");
+          subsWrap.className = "p-5 bg-stone-50/50";
+
+          const subsHeader = document.createElement("div");
+          subsHeader.className = "flex flex-wrap items-center justify-between gap-2 mb-3";
+
+          const subsTitle = document.createElement("div");
+          subsTitle.className = "text-xs font-extrabold uppercase tracking-wider text-slate-600";
+          subsTitle.textContent = `${hw.className} — Student Register`;
+
+          const counters = document.createElement("div");
+          counters.className = "flex items-center gap-2 text-xs font-bold";
+          counters.innerHTML = `<span class="text-slate-600">${allHwSubs.length} Done</span> • <span class="text-emerald-700">${approvedCount} Approved</span> • <span class="text-amber-700">${pendingCount} Pending</span>`;
+
+          subsHeader.append(subsTitle, counters);
+          subsWrap.appendChild(subsHeader);
+
+          if (visibleSubs.length === 0) {
+            const noSubs = document.createElement("p");
+            noSubs.className = "text-sm text-slate-400 italic";
+            noSubs.textContent = searchQuery
+              ? "No student matching your search."
+              : "No students have confirmed yet.";
+            subsWrap.appendChild(noSubs);
+          } else {
+            const tableWrap = document.createElement("div");
+            tableWrap.className = "overflow-x-auto bg-white border border-stone-200 rounded-xl";
+
+            const table = document.createElement("table");
+            table.className = "w-full text-left border-collapse text-sm";
+
+            const thead = document.createElement("thead");
+            thead.className = "bg-stone-100 text-xs uppercase text-slate-600 font-bold";
+            const headRow = document.createElement("tr");
+
+            const headers = isAdmin
+              ? ["Student Name", "Submitted Time", "Status", "Teacher Action"]
+              : ["Student Name", "Submitted Time", "Status"];
+
+            headers.forEach(text => {
+              const th = document.createElement("th");
+              th.className = "px-4 py-2.5 border-b border-stone-200 whitespace-nowrap";
+              th.textContent = text;
+              headRow.appendChild(th);
+            });
+            thead.appendChild(headRow);
+            table.appendChild(thead);
+
+            const tbody = document.createElement("tbody");
+            tbody.className = "divide-y divide-stone-100";
+
+            visibleSubs.forEach(sub => {
+              const tr = document.createElement("tr");
+              tr.className = "hover:bg-stone-50";
+
+              const tdName = document.createElement("td");
+              tdName.className = "px-4 py-2.5 font-semibold text-slate-800 whitespace-nowrap";
+              tdName.textContent = sub.studentName;
+
+              const tdTime = document.createElement("td");
+              tdTime.className = "px-4 py-2.5 text-xs text-slate-500 whitespace-nowrap";
+              tdTime.textContent = formatTime(sub.createdAt);
+
+              const tdStatus = document.createElement("td");
+              tdStatus.className = "px-4 py-2.5 whitespace-nowrap";
+              const statusBadge = document.createElement("span");
+              if (sub.status === "approved") {
+                statusBadge.className = "text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full";
+                statusBadge.textContent = "✅ Approved";
+              } else {
+                statusBadge.className = "text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full";
+                statusBadge.textContent = "⏳ Pending";
+              }
+              tdStatus.appendChild(statusBadge);
+
+              tr.append(tdName, tdTime, tdStatus);
+
+              if (isAdmin) {
+                const tdActions = document.createElement("td");
+                tdActions.className = "px-4 py-2.5 whitespace-nowrap space-x-2";
+
+                if (sub.status !== "approved") {
+                  const approveBtn = document.createElement("button");
+                  approveBtn.className = "text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded font-semibold";
+                  approveBtn.textContent = "Approve";
+                  approveBtn.onclick = () => updateDoc(doc(db, "submissions", sub.id), { status: "approved" });
+                  tdActions.appendChild(approveBtn);
+                }
+
+                const delBtn = document.createElement("button");
+                delBtn.className = "text-xs bg-rose-100 hover:bg-rose-200 text-rose-700 px-2.5 py-1 rounded font-semibold";
+                delBtn.textContent = "Delete";
+                delBtn.onclick = () => deleteDoc(doc(db, "submissions", sub.id));
+                tdActions.appendChild(delBtn);
+
+                tr.appendChild(tdActions);
+              }
+
+              tbody.appendChild(tr);
+            });
+
+            table.appendChild(tbody);
+            tableWrap.appendChild(table);
+            subsWrap.appendChild(tableWrap);
+          }
+
+          card.appendChild(subsWrap);
+          homeworkList.appendChild(card);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
