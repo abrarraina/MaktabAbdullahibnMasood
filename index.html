@@ -108,7 +108,7 @@
 
       <div class="pt-2 border-t border-stone-100 flex items-center gap-2">
         <span class="text-slate-400 text-sm">🔍</span>
-        <input id="studentSearch" type="text" placeholder="Search your name to check status..."
+        <input id="studentSearch" type="text" placeholder="Search student name to check records..."
           class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
       </div>
     </section>
@@ -179,6 +179,39 @@
         minute: "2-digit",
         hour12: true
       });
+    }
+
+    function csvCell(val) {
+      let str = String(val ?? "").replace(/\r?\n/g, " ");
+      if (/^[=+\-@\t\r]/.test(str)) str = "'" + str;
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+
+    function downloadHomeworkCsv(hw, subs) {
+      const rows = [
+        ["Class", "Homework Title", "Student Name", "Comment", "Submitted Time", "Status"]
+      ];
+      subs.forEach(s => {
+        rows.push([
+          hw.className,
+          hw.title,
+          s.studentName,
+          s.comment || "Confirmed",
+          formatTime(s.createdAt),
+          s.status === "approved" ? "Approved" : "Pending"
+        ]);
+      });
+      const csvContent = rows.map(r => r.map(csvCell).join(",")).join("\n");
+      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const safeName = (hw.className + "-" + hw.title).replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(0, 40);
+      a.download = `${safeName}-records.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
 
     const app = initializeApp(firebaseConfig);
@@ -328,7 +361,8 @@
         ? homeworks
         : homeworks.filter(hw => hw.className === selectedClass);
 
-      statsBar.textContent = `Showing ${filteredHw.length} homework assignment(s)`;
+      const pendingTotal = submissions.filter(s => s.status !== "approved").length;
+      statsBar.textContent = `Showing ${filteredHw.length} homework(s) • ${submissions.length} records (${pendingTotal} pending)`;
 
       if (filteredHw.length === 0) {
         const empty = document.createElement("div");
@@ -339,6 +373,10 @@
       }
 
       filteredHw.forEach(hw => {
+        const allHwSubs = submissions.filter(s => s.homeworkId === hw.id);
+        const approvedCount = allHwSubs.filter(s => s.status === "approved").length;
+        const pendingCount = allHwSubs.length - approvedCount;
+
         const card = document.createElement("div");
         card.className = "bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden";
 
@@ -384,6 +422,17 @@
         header.appendChild(info);
 
         if (isAdmin) {
+          const adminBtns = document.createElement("div");
+          adminBtns.className = "flex flex-wrap items-center gap-2";
+
+          if (allHwSubs.length > 0) {
+            const csvBtn = document.createElement("button");
+            csvBtn.className = "text-xs text-emerald-700 hover:bg-emerald-50 border border-emerald-300 px-3 py-1.5 rounded-lg font-semibold";
+            csvBtn.textContent = "📥 Download Records";
+            csvBtn.onclick = () => downloadHomeworkCsv(hw, allHwSubs);
+            adminBtns.appendChild(csvBtn);
+          }
+
           const delHwBtn = document.createElement("button");
           delHwBtn.className = "text-xs text-rose-600 hover:bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg font-semibold";
           delHwBtn.textContent = "Delete Homework";
@@ -392,7 +441,8 @@
               await deleteDoc(doc(db, "homeworks", hw.id));
             }
           };
-          header.appendChild(delHwBtn);
+          adminBtns.appendChild(delHwBtn);
+          header.appendChild(adminBtns);
         }
 
         card.appendChild(header);
@@ -426,31 +476,39 @@
           card.appendChild(ytWrap);
         }
 
+        // Student Confirmation & Comment Form
         const formWrap = document.createElement("div");
         formWrap.className = "p-5 border-b border-stone-100";
 
         const formLabel = document.createElement("p");
         formLabel.className = "text-xs font-bold text-slate-600 mb-2";
-        formLabel.textContent = "Completed your homework? Confirm with your name below:";
+        formLabel.textContent = "Completed your homework? Write your name & comment below:";
 
         const form = document.createElement("form");
-        form.className = "flex flex-col sm:flex-row gap-2.5";
+        form.className = "grid grid-cols-1 sm:grid-cols-12 gap-2.5";
 
         const nameInput = document.createElement("input");
         nameInput.type = "text";
         nameInput.required = true;
         nameInput.maxLength = 100;
-        nameInput.placeholder = "Enter student's full name...";
-        nameInput.className = "flex-1 border border-stone-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600";
+        nameInput.placeholder = "Student's full name...";
+        nameInput.className = "sm:col-span-4 border border-stone-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600";
+
+        const commentInput = document.createElement("input");
+        commentInput.type = "text";
+        commentInput.maxLength = 250;
+        commentInput.placeholder = "Comment (e.g., Yes sir, done at 5:30 PM)...";
+        commentInput.className = "sm:col-span-5 border border-stone-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600";
 
         const submitBtn = document.createElement("button");
         submitBtn.type = "submit";
-        submitBtn.className = "bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-5 py-2.5 rounded-lg shadow-sm transition whitespace-nowrap";
-        submitBtn.textContent = "✓ Yes Sir, I've Done This Homework";
+        submitBtn.className = "sm:col-span-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-2.5 rounded-lg shadow-sm transition whitespace-nowrap";
+        submitBtn.textContent = "✓ Yes Sir, Submit";
 
         form.onsubmit = async (e) => {
           e.preventDefault();
           const studentName = nameInput.value.trim();
+          const comment = commentInput.value.trim();
           if (!studentName) return;
           submitBtn.disabled = true;
           submitBtn.textContent = "Submitting...";
@@ -459,26 +517,25 @@
               homeworkId: hw.id,
               className: hw.className,
               studentName,
+              comment,
               status: "pending",
               createdAt: serverTimestamp()
             });
             nameInput.value = "";
+            commentInput.value = "";
           } catch (err) {
             alert("Could not submit: " + err.message);
           } finally {
             submitBtn.disabled = false;
-            submitBtn.textContent = "✓ Yes Sir, I've Done This Homework";
+            submitBtn.textContent = "✓ Yes Sir, Submit";
           }
         };
 
-        form.append(nameInput, submitBtn);
+        form.append(nameInput, commentInput, submitBtn);
         formWrap.append(formLabel, form);
         card.appendChild(formWrap);
 
-        const allHwSubs = submissions.filter(s => s.homeworkId === hw.id);
-        const approvedCount = allHwSubs.filter(s => s.status === "approved").length;
-        const pendingCount = allHwSubs.length - approvedCount;
-
+        // Submissions Register Table
         const visibleSubs = searchQuery
           ? allHwSubs.filter(s => s.studentName.toLowerCase().includes(searchQuery))
           : allHwSubs;
@@ -505,7 +562,7 @@
           noSubs.className = "text-sm text-slate-400 italic";
           noSubs.textContent = searchQuery
             ? "No student matching your search."
-            : "No students have confirmed yet.";
+            : "No students have commented yet.";
           subsWrap.appendChild(noSubs);
         } else {
           const tableWrap = document.createElement("div");
@@ -519,8 +576,8 @@
           const headRow = document.createElement("tr");
 
           const headers = isAdmin
-            ? ["Student Name", "Submitted Time", "Status", "Teacher Action"]
-            : ["Student Name", "Submitted Time", "Status"];
+            ? ["Student Name", "Comment", "Submitted Time", "Status", "Teacher Action"]
+            : ["Student Name", "Comment", "Submitted Time", "Status"];
 
           headers.forEach(text => {
             const th = document.createElement("th");
@@ -542,6 +599,16 @@
             tdName.className = "px-4 py-2.5 font-semibold text-slate-800 whitespace-nowrap";
             tdName.textContent = sub.studentName;
 
+            const tdComment = document.createElement("td");
+            tdComment.className = "px-4 py-2.5 text-xs sm:text-sm min-w-[180px] max-w-xs break-words";
+            if (sub.comment) {
+              tdComment.classList.add("text-slate-700");
+              tdComment.textContent = sub.comment;
+            } else {
+              tdComment.classList.add("text-slate-400", "italic");
+              tdComment.textContent = "Yes sir, done ✓";
+            }
+
             const tdTime = document.createElement("td");
             tdTime.className = "px-4 py-2.5 text-xs text-slate-500 whitespace-nowrap";
             tdTime.textContent = formatTime(sub.createdAt);
@@ -558,7 +625,7 @@
             }
             tdStatus.appendChild(statusBadge);
 
-            tr.append(tdName, tdTime, tdStatus);
+            tr.append(tdName, tdComment, tdTime, tdStatus);
 
             if (isAdmin) {
               const tdActions = document.createElement("td");
