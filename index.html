@@ -66,7 +66,7 @@
     </div>
   </header>
 
-  <!-- Live Scrolling Announcement Bar -->
+  <!-- Live Scrolling Notice Ticker -->
   <div class="bg-amber-300 border-y-2 border-amber-400 text-emerald-950 shadow-sm">
     <div class="max-w-5xl mx-auto flex items-center">
       <div class="bg-emerald-900 text-amber-300 text-xs font-extrabold uppercase tracking-wider px-3 py-2.5 flex items-center gap-1.5 shrink-0 z-10">
@@ -75,7 +75,7 @@
       </div>
       <div class="ticker-wrap flex-1 py-2">
         <span id="announcementText" class="ticker-text text-sm font-bold tracking-wide">
-          Homework today is active! Please select your class and date below to view your homework and submit your confirmation.
+          Today's homework is active! Please check your class and date below.
         </span>
       </div>
     </div>
@@ -83,25 +83,51 @@
 
   <main class="max-w-5xl w-full mx-auto px-4 py-6 space-y-5 flex-1">
 
-    <!-- Teacher Admin Panel (Visible only when ABRAR HUSSAIN logs in) -->
+    <!-- Teacher Admin Panel (Visible ONLY after ABRAR HUSSAIN logs in) -->
     <section id="adminPanel" class="hidden space-y-4">
 
-      <!-- 1. Push Live Announcement Box -->
-      <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-5 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h2 class="text-sm sm:text-base font-extrabold text-amber-950">
-            📢 Push Live Scrolling Announcement
+      <!-- 1. Edit Live Scrolling Notice Box -->
+      <div class="bg-amber-50 border-2 border-amber-500 rounded-2xl p-5 shadow-md space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base sm:text-lg font-extrabold text-amber-950">
+            📢 Edit Live Scrolling Notice (Admin)
           </h2>
-          <button id="resetAnnouncementBtn" type="button" class="text-xs font-semibold text-rose-700 hover:underline">
+          <button id="resetAnnouncementBtn" type="button" class="text-xs font-bold text-rose-700 bg-rose-100 hover:bg-rose-200 px-2.5 py-1 rounded-lg transition">
             Reset to Default
           </button>
         </div>
-        <form id="announcementForm" class="flex flex-col sm:flex-row gap-2.5">
+
+        <div class="text-xs bg-white/80 border border-amber-200 rounded-lg px-3 py-2 text-slate-700">
+          <span class="font-bold text-amber-900">Currently Scrolling:</span>
+          <span id="adminCurrentNote" class="font-medium">Loading...</span>
+        </div>
+
+        <!-- 1-Tap Quick Notice Buttons -->
+        <div>
+          <p class="text-xs font-bold text-amber-900 mb-1.5">1-Tap Quick Notices:</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-note="Today's homework is active! Please check your class and date below."
+              class="preset-note-btn text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-lg transition">
+              ✅ Today's Homework is Active
+            </button>
+            <button type="button" data-note="Today is OFF (Holiday). Please revise your previous lessons."
+              class="preset-note-btn text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg transition">
+              🏖️ Today is Off
+            </button>
+            <button type="button" data-note="Reminder: Please submit today's homework confirmation before 7:00 PM."
+              class="preset-note-btn text-xs font-bold bg-amber-500 hover:bg-amber-600 text-emerald-950 px-3 py-1.5 rounded-lg transition">
+              ⏰ Submit Before 7:00 PM
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Scrolling Text Input -->
+        <form id="announcementForm" class="flex flex-col sm:flex-row gap-2.5 pt-1">
           <input id="announcementInput" type="text" required maxlength="250"
-            placeholder="e.g., Homework today is active! Submit before 7:00 PM."
-            class="flex-1 border border-amber-300 bg-white rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold text-sm px-5 py-2 rounded-lg shadow-sm transition whitespace-nowrap">
-            📢 Update Notice Live
+            placeholder="Or type any custom scrolling notice (e.g., Today class is off...)"
+            class="flex-1 border border-amber-300 bg-white rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button type="submit" class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm px-5 py-2.5 rounded-lg shadow-sm transition whitespace-nowrap">
+            📢 Update Scrolling Text
           </button>
         </form>
       </div>
@@ -201,7 +227,6 @@
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Email Card -->
           <div class="border border-stone-200 bg-stone-50 rounded-xl p-4 space-y-2">
             <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">📧 Email Address</div>
             <div class="text-sm sm:text-base font-bold text-slate-900 break-all">usernameabrar@gmail.com</div>
@@ -211,7 +236,6 @@
             </a>
           </div>
 
-          <!-- Phone / WhatsApp Card -->
           <div class="border border-stone-200 bg-stone-50 rounded-xl p-4 space-y-2">
             <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">📱 Phone / WhatsApp</div>
             <div class="text-sm sm:text-base font-bold text-slate-900">+916005060602</div>
@@ -282,7 +306,7 @@
 
     const CLASSES = window.MY_CLASSES || [];
     const firebaseConfig = window.MY_FIREBASE_CONFIG;
-    const DEFAULT_NOTICE = "Homework today is active! Please select your class and date below to view your homework and submit your confirmation.";
+    const DEFAULT_NOTICE = "Today's homework is active! Please check your class and date below.";
 
     function getLocalTodayIso() {
       const now = new Date();
@@ -404,6 +428,7 @@
     const statsBar = document.getElementById("statsBar");
     const studentSearch = document.getElementById("studentSearch");
     const announcementText = document.getElementById("announcementText");
+    const adminCurrentNote = document.getElementById("adminCurrentNote");
     const announcementInput = document.getElementById("announcementInput");
 
     hwDateInput.value = getLocalTodayIso();
@@ -495,21 +520,34 @@
       render();
     });
 
-    // Push Live Announcement
+    // Helper to Push Live Scrolling Notice
+    async function pushLiveNotice(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      try {
+        await addDoc(collection(db, "homeworks"), {
+          type: "announcement",
+          title: clean,
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        alert("Error updating scrolling notice: " + err.message);
+      }
+    }
+
+    document.querySelectorAll(".preset-note-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const noteText = btn.getAttribute("data-note");
+        await pushLiveNotice(noteText);
+      });
+    });
+
     document.getElementById("announcementForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = announcementInput.value.trim();
       if (!text) return;
-      try {
-        await addDoc(collection(db, "homeworks"), {
-          type: "announcement",
-          title: text,
-          createdAt: serverTimestamp()
-        });
-        announcementInput.value = "";
-      } catch (err) {
-        alert("Error updating announcement: " + err.message);
-      }
+      await pushLiveNotice(text);
+      announcementInput.value = "";
     });
 
     document.getElementById("resetAnnouncementBtn").addEventListener("click", async () => {
@@ -562,9 +600,12 @@
       announcements = docs.filter(d => d.type === "announcement");
       homeworks = docs.filter(d => d.type !== "announcement");
 
-      announcementText.textContent = announcements.length > 0 && announcements[0].title
+      const latestNotice = announcements.length > 0 && announcements[0].title
         ? announcements[0].title
         : DEFAULT_NOTICE;
+
+      announcementText.textContent = latestNotice;
+      adminCurrentNote.textContent = latestNotice;
 
       render();
     }, (err) => {
