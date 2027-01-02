@@ -17,14 +17,32 @@
     };
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .ticker-wrap {
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ticker-text {
+      display: inline-block;
+      padding-left: 100%;
+      animation: ticker-scroll 20s linear infinite;
+    }
+    .ticker-wrap:hover .ticker-text {
+      animation-play-state: paused;
+    }
+    @keyframes ticker-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+  </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen flex flex-col">
 
   <!-- Top School Header -->
-  <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg border-b-4 border-amber-400">
-    <div class="max-w-5xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-4">
+  <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <div class="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-semibold px-3 py-0.5 rounded-full mb-2">
+        <div class="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-semibold px-3 py-0.5 rounded-full mb-1.5">
           ✨ Asalamualaikum :)
         </div>
         <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
@@ -48,68 +66,167 @@
     </div>
   </header>
 
-  <main class="max-w-5xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
-
-    <!-- Teacher Admin Panel -->
-    <section id="adminPanel" class="hidden bg-white border-2 border-emerald-600 rounded-2xl p-5 shadow-md">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-stone-200">
-        <h2 class="text-base sm:text-lg font-bold text-emerald-900">
-          👨‍🏫 Welcome, ABRAR HUSSAIN — Push New Homework
-        </h2>
-        <span class="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-bold">
-          Admin Mode Active
+  <!-- Live Scrolling Announcement Bar -->
+  <div class="bg-amber-300 border-y-2 border-amber-400 text-emerald-950 shadow-sm">
+    <div class="max-w-5xl mx-auto flex items-center">
+      <div class="bg-emerald-900 text-amber-300 text-xs font-extrabold uppercase tracking-wider px-3 py-2.5 flex items-center gap-1.5 shrink-0 z-10">
+        <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+        <span>📢 Notice</span>
+      </div>
+      <div class="ticker-wrap flex-1 py-2">
+        <span id="announcementText" class="ticker-text text-sm font-bold tracking-wide">
+          Homework today is active! Please select your class and date below to view your homework and submit your confirmation.
         </span>
       </div>
+    </div>
+  </div>
 
-      <form id="addHomeworkForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Select Class *</label>
-          <select id="hwClassInput" required class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Subject (Optional)</label>
-          <input id="hwSubjectInput" type="text" placeholder="e.g., Quran, Urdu, Fiqh, Math"
-            class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Due Date (Optional)</label>
-          <input id="hwDueInput" type="text" placeholder="e.g., Tomorrow / Friday"
-            class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
-        </div>
-        <div class="sm:col-span-2 lg:col-span-3">
-          <label class="block text-xs font-bold text-slate-600 mb-1">Homework Title *</label>
-          <input id="hwTitleInput" type="text" required placeholder="e.g., Memorize Surah Al-Mulk (Ayat 1-10) & Watch Lesson"
-            class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
-        </div>
-        <div class="sm:col-span-2 lg:col-span-3">
-          <label class="block text-xs font-bold text-slate-600 mb-1">YouTube Video Link (Optional)</label>
-          <input id="hwYoutubeInput" type="url" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
-            class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
-        </div>
-        <div class="sm:col-span-2 lg:col-span-3">
-          <label class="block text-xs font-bold text-slate-600 mb-1">Instructions / Notes (Optional)</label>
-          <input id="hwDescInput" type="text" placeholder="e.g., Write neatly in your notebook and ask parents to check"
-            class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
-        </div>
-        <div class="sm:col-span-2 lg:col-span-3 flex justify-end pt-1">
-          <button type="submit" class="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold px-6 py-2.5 rounded-lg shadow transition">
-            + Push Homework Live
+  <main class="max-w-5xl w-full mx-auto px-4 py-6 space-y-5 flex-1">
+
+    <!-- Teacher Admin Panel (Visible only when ABRAR HUSSAIN logs in) -->
+    <section id="adminPanel" class="hidden space-y-4">
+
+      <!-- 1. Push Live Announcement Box -->
+      <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm sm:text-base font-extrabold text-amber-950">
+            📢 Push Live Scrolling Announcement
+          </h2>
+          <button id="resetAnnouncementBtn" type="button" class="text-xs font-semibold text-rose-700 hover:underline">
+            Reset to Default
           </button>
         </div>
-      </form>
-    </section>
-
-    <!-- Class Tabs & Search Bar -->
-    <section class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div id="classTabs" class="flex flex-wrap items-center gap-2"></div>
-        <div id="statsBar" class="text-xs text-slate-500 font-semibold">Loading live data...</div>
+        <form id="announcementForm" class="flex flex-col sm:flex-row gap-2.5">
+          <input id="announcementInput" type="text" required maxlength="250"
+            placeholder="e.g., Homework today is active! Submit before 7:00 PM."
+            class="flex-1 border border-amber-300 bg-white rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold text-sm px-5 py-2 rounded-lg shadow-sm transition whitespace-nowrap">
+            📢 Update Notice Live
+          </button>
+        </form>
       </div>
 
-      <div class="pt-2 border-t border-stone-100 flex items-center gap-2">
+      <!-- 2. Push New Homework Box -->
+      <div class="bg-white border-2 border-emerald-600 rounded-2xl p-5 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-stone-200">
+          <h2 class="text-base sm:text-lg font-bold text-emerald-900">
+            👨‍🏫 Welcome, ABRAR HUSSAIN — Push New Homework
+          </h2>
+          <span class="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-bold">
+            Admin Mode Active
+          </span>
+        </div>
+
+        <form id="addHomeworkForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Select Class *</label>
+            <select id="hwClassInput" required class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Homework Date *</label>
+            <input id="hwDateInput" type="date" required
+              class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Subject (Optional)</label>
+            <input id="hwSubjectInput" type="text" placeholder="e.g., Quran, Urdu, Fiqh"
+              class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Timing / Due By (Optional)</label>
+            <input id="hwDueInput" type="text" placeholder="e.g., Before 7:00 PM"
+              class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-4">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Homework Title *</label>
+            <input id="hwTitleInput" type="text" required placeholder="e.g., Memorize Surah Al-Mulk (Ayat 1-10) & Watch Lesson"
+              class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-4">
+            <label class="block text-xs font-bold text-slate-600 mb-1">YouTube Video Link (Optional)</label>
+            <input id="hwYoutubeInput" type="url" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
+              class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-4">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Instructions / Notes (Optional)</label>
+            <input id="hwDescInput" type="text" placeholder="e.g., Write neatly in your notebook and ask parents to check"
+              class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-4 flex justify-end pt-1">
+            <button type="submit" class="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold px-6 py-2.5 rounded-lg shadow transition">
+              + Push Homework Live
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Navigation: Step 1 (Class & Contact Tabs) & Step 2 (Date Tabs) -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-stone-200 space-y-4">
+
+      <!-- Step 1: Class Filter & Contact Tab -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">1. Select Class or Contact</span>
+          <span id="statsBar" class="text-xs text-slate-500 font-semibold">Loading live data...</span>
+        </div>
+        <div id="classTabs" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <!-- Step 2: Date Tabs (2nd January, 3rd January, etc.) -->
+      <div id="dateSection" class="pt-3 border-t border-stone-100">
+        <span class="block text-xs font-extrabold uppercase tracking-wider text-emerald-800 mb-2">2. Select Date</span>
+        <div id="dateTabs" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <!-- Search Box -->
+      <div id="searchSection" class="pt-3 border-t border-stone-100 flex items-center gap-2">
         <span class="text-slate-400 text-sm">🔍</span>
         <input id="studentSearch" type="text" placeholder="Search student name to check records..."
           class="w-full text-sm bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+    </section>
+
+    <!-- Contact Teacher Tab Section -->
+    <section id="contactSection" class="hidden bg-white rounded-2xl shadow-sm border-2 border-emerald-600 overflow-hidden">
+      <div class="bg-emerald-800 text-white px-6 py-4">
+        <h2 class="text-lg sm:text-xl font-extrabold">📞 Contact Teacher — ABRAR HUSSAIN</h2>
+        <p class="text-emerald-100 text-xs sm:text-sm mt-0.5">Maktab Abdullah ibn Masood Barwah</p>
+      </div>
+      <div class="p-6 space-y-5">
+        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+          Asalamualaikum! If you have any queries regarding your homework, timings, or classes, feel free to contact me at
+          <strong class="text-emerald-800">usernameabrar@gmail.com</strong> or on my phone
+          <strong class="text-emerald-800">+916005060602</strong>.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Email Card -->
+          <div class="border border-stone-200 bg-stone-50 rounded-xl p-4 space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">📧 Email Address</div>
+            <div class="text-sm sm:text-base font-bold text-slate-900 break-all">usernameabrar@gmail.com</div>
+            <a href="mailto:usernameabrar@gmail.com?subject=Homework%20Query%20-%20Maktab%20Abdullah%20ibn%20Masood%20Barwah"
+              class="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-lg transition">
+              ✉️ Send Email
+            </a>
+          </div>
+
+          <!-- Phone / WhatsApp Card -->
+          <div class="border border-stone-200 bg-stone-50 rounded-xl p-4 space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">📱 Phone / WhatsApp</div>
+            <div class="text-sm sm:text-base font-bold text-slate-900">+916005060602</div>
+            <div class="flex flex-wrap gap-2">
+              <a href="tel:+916005060602"
+                class="inline-flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-lg transition">
+                📞 Call Now
+              </a>
+              <a href="https://wa.me/916005060602" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition">
+                💬 WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -118,8 +235,14 @@
 
   </main>
 
-  <footer class="text-center text-xs text-slate-500 py-6 border-t border-stone-200 bg-white mt-8">
-    Maktab Abdullah ibn Masood Barwah • Supervised by <strong>ABRAR HUSSAIN</strong>
+  <footer class="text-center text-xs text-slate-500 py-6 px-4 border-t border-stone-200 bg-white mt-8 space-y-1">
+    <div>Maktab Abdullah ibn Masood Barwah • Supervised by <strong>ABRAR HUSSAIN</strong></div>
+    <div>
+      Any queries? Contact:
+      <a href="mailto:usernameabrar@gmail.com" class="text-emerald-700 font-semibold hover:underline">usernameabrar@gmail.com</a>
+      •
+      <a href="tel:+916005060602" class="text-emerald-700 font-semibold hover:underline">+916005060602</a>
+    </div>
   </footer>
 
   <!-- Teacher Login Modal -->
@@ -159,6 +282,44 @@
 
     const CLASSES = window.MY_CLASSES || [];
     const firebaseConfig = window.MY_FIREBASE_CONFIG;
+    const DEFAULT_NOTICE = "Homework today is active! Please select your class and date below to view your homework and submit your confirmation.";
+
+    function getLocalTodayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getHwDateKey(hw) {
+      if (hw.homeworkDate && /^\d{4}-\d{2}-\d{2}$/.test(hw.homeworkDate)) {
+        return hw.homeworkDate;
+      }
+      if (hw.createdAt && typeof hw.createdAt.toDate === "function") {
+        const dt = hw.createdAt.toDate();
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, "0");
+        const d = String(dt.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+      return getLocalTodayIso();
+    }
+
+    function formatOrdinalDate(dateKey) {
+      const parts = dateKey.split("-").map(Number);
+      if (parts.length !== 3) return dateKey;
+      const [y, m, d] = parts;
+      const months = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+      let suffix = "th";
+      if (d % 10 === 1 && d !== 11) suffix = "st";
+      else if (d % 10 === 2 && d !== 12) suffix = "nd";
+      else if (d % 10 === 3 && d !== 13) suffix = "rd";
+      return `${d}${suffix} ${months[m - 1]} ${y}`;
+    }
 
     function extractYouTubeId(url) {
       if (!url) return null;
@@ -189,14 +350,16 @@
 
     function downloadHomeworkCsv(hw, subs) {
       const rows = [
-        ["Class", "Homework Title", "Student Name", "Comment", "Submitted Time", "Status"]
+        ["Date", "Class", "Homework Title", "Student Name", "Comment", "Submitted Time", "Status"]
       ];
+      const dateStr = formatOrdinalDate(getHwDateKey(hw));
       subs.forEach(s => {
         rows.push([
+          dateStr,
           hw.className,
           hw.title,
           s.studentName,
-          s.comment || "Confirmed",
+          s.comment || "Yes sir, done",
           formatTime(s.createdAt),
           s.status === "approved" ? "Approved" : "Pending"
         ]);
@@ -206,7 +369,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      const safeName = (hw.className + "-" + hw.title).replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(0, 40);
+      const safeName = (hw.className + "-" + dateStr).replace(/[^a-z0-9]+/gi, "-").toLowerCase();
       a.download = `${safeName}-records.csv`;
       document.body.appendChild(a);
       a.click();
@@ -219,13 +382,20 @@
     const auth = getAuth(app);
 
     let homeworks = [];
+    let announcements = [];
     let submissions = [];
     let isAdmin = false;
     let selectedClass = "ALL";
+    let selectedDate = null;
     let searchQuery = "";
 
     const classTabs = document.getElementById("classTabs");
+    const dateTabs = document.getElementById("dateTabs");
+    const dateSection = document.getElementById("dateSection");
+    const searchSection = document.getElementById("searchSection");
+    const contactSection = document.getElementById("contactSection");
     const hwClassInput = document.getElementById("hwClassInput");
+    const hwDateInput = document.getElementById("hwDateInput");
     const homeworkList = document.getElementById("homeworkList");
     const adminPanel = document.getElementById("adminPanel");
     const authSection = document.getElementById("authSection");
@@ -233,6 +403,10 @@
     const loginError = document.getElementById("loginError");
     const statsBar = document.getElementById("statsBar");
     const studentSearch = document.getElementById("studentSearch");
+    const announcementText = document.getElementById("announcementText");
+    const announcementInput = document.getElementById("announcementInput");
+
+    hwDateInput.value = getLocalTodayIso();
 
     CLASSES.forEach(cls => {
       const opt = document.createElement("option");
@@ -241,31 +415,38 @@
       hwClassInput.appendChild(opt);
     });
 
-    function renderTabs() {
+    function renderClassTabs() {
       classTabs.innerHTML = "";
-      const tabOptions = ["ALL", ...CLASSES];
+      const tabOptions = ["ALL", ...CLASSES, "CONTACT"];
       tabOptions.forEach(cls => {
         const btn = document.createElement("button");
         const isActive = selectedClass === cls;
-        btn.className = isActive
-          ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 text-white shadow-sm transition"
-          : "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200 transition";
-        btn.textContent = cls === "ALL" ? "All Classes" : cls;
+        if (cls === "CONTACT") {
+          btn.className = isActive
+            ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-emerald-950 border-2 border-amber-500 shadow-sm transition"
+            : "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 transition";
+          btn.textContent = "📞 Contact / Queries";
+        } else {
+          btn.className = isActive
+            ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 text-white shadow-sm transition"
+            : "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200 transition";
+          btn.textContent = cls === "ALL" ? "All Classes" : cls;
+        }
         btn.onclick = () => {
           selectedClass = cls;
-          renderTabs();
+          if (cls !== "CONTACT") selectedDate = null;
           render();
         };
         classTabs.appendChild(btn);
       });
     }
-    renderTabs();
 
     studentSearch.addEventListener("input", (e) => {
       searchQuery = e.target.value.trim().toLowerCase();
       render();
     });
 
+    // Auth Modal Handlers
     document.getElementById("openLoginBtn").addEventListener("click", () => {
       loginModal.classList.remove("hidden");
     });
@@ -314,9 +495,38 @@
       render();
     });
 
+    // Push Live Announcement
+    document.getElementById("announcementForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = announcementInput.value.trim();
+      if (!text) return;
+      try {
+        await addDoc(collection(db, "homeworks"), {
+          type: "announcement",
+          title: text,
+          createdAt: serverTimestamp()
+        });
+        announcementInput.value = "";
+      } catch (err) {
+        alert("Error updating announcement: " + err.message);
+      }
+    });
+
+    document.getElementById("resetAnnouncementBtn").addEventListener("click", async () => {
+      if (announcements.length === 0) return;
+      if (!confirm("Reset scrolling notice back to default?")) return;
+      try {
+        await Promise.all(announcements.map(a => deleteDoc(doc(db, "homeworks", a.id))));
+      } catch (err) {
+        alert("Error resetting notice: " + err.message);
+      }
+    });
+
+    // Push New Homework
     document.getElementById("addHomeworkForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const className = hwClassInput.value;
+      const homeworkDate = hwDateInput.value || getLocalTodayIso();
       const subject = document.getElementById("hwSubjectInput").value.trim();
       const dueDate = document.getElementById("hwDueInput").value.trim();
       const title = document.getElementById("hwTitleInput").value.trim();
@@ -326,7 +536,9 @@
 
       try {
         await addDoc(collection(db, "homeworks"), {
+          type: "homework",
           className,
+          homeworkDate,
           subject,
           dueDate,
           title,
@@ -334,15 +546,26 @@
           description,
           createdAt: serverTimestamp()
         });
+        if (selectedClass === "CONTACT") selectedClass = className;
+        selectedDate = homeworkDate;
         e.target.reset();
+        hwDateInput.value = getLocalTodayIso();
       } catch (err) {
         alert("Error adding homework: " + err.message);
       }
     });
 
+    // Live Listeners
     const hwQuery = query(collection(db, "homeworks"), orderBy("createdAt", "desc"));
     onSnapshot(hwQuery, (snapshot) => {
-      homeworks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      const docs = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      announcements = docs.filter(d => d.type === "announcement");
+      homeworks = docs.filter(d => d.type !== "announcement");
+
+      announcementText.textContent = announcements.length > 0 && announcements[0].title
+        ? announcements[0].title
+        : DEFAULT_NOTICE;
+
       render();
     }, (err) => {
       statsBar.textContent = "Database error: " + err.message;
@@ -355,24 +578,91 @@
     });
 
     function render() {
-      homeworkList.innerHTML = "";
+      renderClassTabs();
 
-      const filteredHw = selectedClass === "ALL"
+      if (selectedClass === "CONTACT") {
+        dateSection.classList.add("hidden");
+        searchSection.classList.add("hidden");
+        homeworkList.classList.add("hidden");
+        contactSection.classList.remove("hidden");
+        statsBar.textContent = "Teacher Contact Information";
+        return;
+      }
+
+      dateSection.classList.remove("hidden");
+      searchSection.classList.remove("hidden");
+      homeworkList.classList.remove("hidden");
+      contactSection.classList.add("hidden");
+
+      const classHomeworks = selectedClass === "ALL"
         ? homeworks
         : homeworks.filter(hw => hw.className === selectedClass);
 
+      const uniqueDates = [...new Set(classHomeworks.map(getHwDateKey))].sort((a, b) => b.localeCompare(a));
+
+      if (uniqueDates.length === 0) {
+        selectedDate = "ALL";
+      } else if (!selectedDate || (selectedDate !== "ALL" && !uniqueDates.includes(selectedDate))) {
+        selectedDate = uniqueDates[0];
+      }
+
+      dateTabs.innerHTML = "";
+      const todayIso = getLocalTodayIso();
+
+      if (uniqueDates.length === 0) {
+        const noDate = document.createElement("span");
+        noDate.className = "text-xs text-slate-400 italic";
+        noDate.textContent = "No dates available yet.";
+        dateTabs.appendChild(noDate);
+      } else {
+        uniqueDates.forEach(dateKey => {
+          const btn = document.createElement("button");
+          const isActive = selectedDate === dateKey;
+          btn.className = isActive
+            ? "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-emerald-950 border-2 border-amber-500 shadow-sm transition"
+            : "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-slate-700 hover:bg-amber-100 border border-stone-200 transition";
+          const label = formatOrdinalDate(dateKey);
+          btn.textContent = dateKey === todayIso ? `📅 ${label} (Today)` : `📅 ${label}`;
+          btn.onclick = () => {
+            selectedDate = dateKey;
+            render();
+          };
+          dateTabs.appendChild(btn);
+        });
+
+        const allDatesBtn = document.createElement("button");
+        const isAllActive = selectedDate === "ALL";
+        allDatesBtn.className = isAllActive
+          ? "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-white shadow-sm transition"
+          : "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-slate-600 hover:bg-stone-200 transition";
+        allDatesBtn.textContent = "All Dates";
+        allDatesBtn.onclick = () => {
+          selectedDate = "ALL";
+          render();
+        };
+        dateTabs.appendChild(allDatesBtn);
+      }
+
+      const filteredHw = selectedDate === "ALL"
+        ? classHomeworks
+        : classHomeworks.filter(hw => getHwDateKey(hw) === selectedDate);
+
       const pendingTotal = submissions.filter(s => s.status !== "approved").length;
-      statsBar.textContent = `Showing ${filteredHw.length} homework(s) • ${submissions.length} records (${pendingTotal} pending)`;
+      statsBar.textContent = `Showing ${filteredHw.length} homework(s) • ${submissions.length} total records (${pendingTotal} pending)`;
+
+      homeworkList.innerHTML = "";
 
       if (filteredHw.length === 0) {
         const empty = document.createElement("div");
         empty.className = "bg-white rounded-2xl p-10 text-center text-slate-500 border border-stone-200";
-        empty.textContent = "No homework posted for this class yet.";
+        empty.textContent = "No homework posted for this class and date yet.";
         homeworkList.appendChild(empty);
         return;
       }
 
       filteredHw.forEach(hw => {
+        const hwDateKey = getHwDateKey(hw);
+        const hwDateLabel = formatOrdinalDate(hwDateKey);
         const allHwSubs = submissions.filter(s => s.homeworkId === hw.id);
         const approvedCount = allHwSubs.filter(s => s.status === "approved").length;
         const pendingCount = allHwSubs.length - approvedCount;
@@ -380,8 +670,31 @@
         const card = document.createElement("div");
         card.className = "bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden";
 
+        const dateBanner = document.createElement("div");
+        dateBanner.className = "px-5 py-2.5 bg-emerald-800 text-white flex flex-wrap items-center justify-between gap-2 text-xs font-bold";
+
+        const dateLeft = document.createElement("div");
+        dateLeft.className = "flex flex-wrap items-center gap-3";
+        dateLeft.innerHTML = `<span>📅 ${hwDateLabel}</span>`;
+
+        const postedSpan = document.createElement("span");
+        postedSpan.className = "text-emerald-200 font-medium";
+        postedSpan.textContent = `🕒 Posted: ${formatTime(hw.createdAt)}`;
+        dateLeft.appendChild(postedSpan);
+
+        dateBanner.appendChild(dateLeft);
+
+        if (hw.dueDate) {
+          const dueSpan = document.createElement("span");
+          dueSpan.className = "bg-amber-400 text-emerald-950 px-2.5 py-0.5 rounded-full font-extrabold";
+          dueSpan.textContent = `⏰ Timing / Due: ${hw.dueDate}`;
+          dateBanner.appendChild(dueSpan);
+        }
+
+        card.appendChild(dateBanner);
+
         const header = document.createElement("div");
-        header.className = "p-5 border-b border-stone-100 flex flex-wrap items-start justify-between gap-3 bg-emerald-50/50";
+        header.className = "p-5 border-b border-stone-100 flex flex-wrap items-start justify-between gap-3 bg-emerald-50/40";
 
         const info = document.createElement("div");
         const badges = document.createElement("div");
@@ -399,15 +712,8 @@
           badges.appendChild(subBadge);
         }
 
-        if (hw.dueDate) {
-          const dueBadge = document.createElement("span");
-          dueBadge.className = "text-xs font-semibold bg-stone-200 text-slate-700 px-2.5 py-0.5 rounded-full";
-          dueBadge.textContent = "📅 Due: " + hw.dueDate;
-          badges.appendChild(dueBadge);
-        }
-
         const title = document.createElement("h3");
-        title.className = "text-lg font-extrabold text-slate-800";
+        title.className = "text-lg sm:text-xl font-extrabold text-slate-900";
         title.textContent = hw.title;
 
         info.append(badges, title);
@@ -476,7 +782,6 @@
           card.appendChild(ytWrap);
         }
 
-        // Student Confirmation & Comment Form
         const formWrap = document.createElement("div");
         formWrap.className = "p-5 border-b border-stone-100";
 
@@ -535,7 +840,6 @@
         formWrap.append(formLabel, form);
         card.appendChild(formWrap);
 
-        // Submissions Register Table
         const visibleSubs = searchQuery
           ? allHwSubs.filter(s => s.studentName.toLowerCase().includes(searchQuery))
           : allHwSubs;
@@ -548,7 +852,7 @@
 
         const subsTitle = document.createElement("div");
         subsTitle.className = "text-xs font-extrabold uppercase tracking-wider text-slate-600";
-        subsTitle.textContent = `${hw.className} — Student Register`;
+        subsTitle.textContent = `${hw.className} (${hwDateLabel}) — Student Register`;
 
         const counters = document.createElement("div");
         counters.className = "flex items-center gap-2 text-xs font-bold";
